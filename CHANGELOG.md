@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- New `envelope::seal` and `envelope::open`: an envelope that says which FLUX version a program is for. A sealed program for another version, or a damaged one, is refused. No allocation: you give the buffers.
+
 ## 0.1.1
 
 - The licence is MIT everywhere. `LICENSE` already said so; `Cargo.toml` and the README said Apache-2.0.

@@ -78,6 +78,20 @@ assert!(result.constraints_satisfied);
 
 Zero-copy decode: `encode::decode` checks the buffer and returns it as `&[FluxInstruction]`. It rejects malformed programs.
 
+## Envelope
+
+Five FLUX versions use the same numbers for different things. An envelope says which version a program is for.
+
+```rust
+use flux_isa_mini::envelope::{open, seal, sealed_len};
+
+let mut buf = [0u8; sealed_len(6)];
+let n = seal(&program, &mut buf)?;
+let again = open(&buf[..n])?; // borrowed from buf, nothing copied
+```
+
+It adds 16 bytes. It refuses other versions, damage and bare programs. Its CRC finds accidents, not attackers. [The specification](https://github.com/SuperInstance/flux-isa/blob/main/docs/ENVELOPE.md).
+
 ## Build and Test
 
 ```sh
