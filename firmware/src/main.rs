@@ -1,32 +1,21 @@
-//! Example: STM32 reading sonar data over SPI, validating via FLUX, forwarding.
+//! STM32 sensor loop: read depth, validate it with FLUX, forward it.
 //!
-//! This is pseudocode-style — demonstrates the real API on real hardware.
-//! Target: STM32F411 (Cortex-M4, 128KB SRAM) with MS5837 pressure sensor
-//! on SPI1, UART TX to upstream gateway.
+//! The sensor read, UART and LED are stubs: this shows the VM API on a real
+//! target, not a driver. Target: STM32F411 (Cortex-M4F).
 //!
-//! Hardware connections:
-//!   SPI1_SCK  → PA5
-//!   SPI1_MISO → PA6
-//!   SPI1_MOSI → PA7
-//!   SPI1_CS   → PA4 (pressure sensor)
-//!   UART_TX   → PA9 (upstream link)
-//!   LED       → PA5 (error indicator)
+//! Build:
+//!   rustup target add thumbv7em-none-eabihf
+//!   cd firmware && cargo build --release --target thumbv7em-none-eabihf
 
 #![no_std]
 #![no_main]
 
+use cortex_m_rt::entry;
 use flux_isa_mini::{sonar_check, FluxInstruction, FluxOpcode, FluxVm};
+use panic_halt as _;
 
-// In a real project these come from pac + hal crates:
-// use stm32f411_pac as pac;
-// use stm32f4xx_hal::{spi::Spi, serial::Serial, gpio::*};
-
-/// Hypothetical SPI read of MS5837 pressure sensor → depth in meters.
-fn read_depth_spi() -> f64 {
-    // Real implementation:
-    //   let raw = spi.transfer(&mut [0x00; 3]);
-    //   let pressure_dbar = f64::from(raw) * SCALE;
-    //   depth = pressure_dbar / 10.0  // ~1 dbar per meter seawater
+/// Stand-in for a pressure sensor read → depth in meters.
+fn read_depth() -> f64 {
     45.3 // placeholder
 }
 
@@ -46,7 +35,7 @@ fn main() -> ! {
     let mut vm = FluxVm::new();
 
     loop {
-        let depth = read_depth_spi();
+        let depth = read_depth();
 
         // Build constraint program:
         //   LOAD depth → VALIDATE [0, max_depth] → ASSERT → HALT
@@ -86,14 +75,3 @@ fn main() -> ! {
         // Real: delay(100.ms()); — 10 Hz sample rate
     }
 }
-
-// Stubs so this compiles as documentation example
-mod __hack {
-    pub use core;
-    #[macro_export]
-    #[doc(hidden)]
-    macro_rules! entry {
-        ($($t:tt)*) => {};
-    }
-}
-use __hack::entry;

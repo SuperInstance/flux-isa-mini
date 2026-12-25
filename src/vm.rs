@@ -37,6 +37,12 @@ pub struct FluxVm {
     sp: usize, // stack pointer (next free slot)
 }
 
+impl Default for FluxVm {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl FluxVm {
     /// Create a new VM with an empty stack.
     #[inline(always)]
@@ -153,7 +159,6 @@ impl FluxVm {
                 FluxOpcode::Assert => {
                     let val = self.pop()?;
                     if val == 0.0 {
-                        constraints_ok = false;
                         return Err(FluxError::ConstraintViolation);
                     }
                 }
@@ -221,9 +226,7 @@ impl FluxVm {
         };
         let mut outputs = [0.0f64; MAX_OUTPUTS];
         let base = self.sp.saturating_sub(count);
-        for i in 0..count {
-            outputs[i] = self.stack[base + i];
-        }
+        outputs[..count].copy_from_slice(&self.stack[base..base + count]);
 
         Ok(FluxResult {
             outputs,

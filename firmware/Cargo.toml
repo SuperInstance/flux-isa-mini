@@ -1,0 +1,18 @@
+# Its own workspace: `cargo test` in the root never builds this for the host.
+[workspace]
+
+[package]
+name = "stm32-sensor"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "STM32F411 sensor loop using flux-isa-mini"
+
+[dependencies]
+flux-isa-mini = { path = ".." }
+cortex-m-rt = "0.7"
+panic-halt = "1.0"
+
+[profile.release]
+opt-level = "s"
+lto = true
