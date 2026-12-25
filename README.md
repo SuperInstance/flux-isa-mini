@@ -2,6 +2,32 @@
 
 Minimal `no_std` FLUX ISA constraint VM for bare-metal ARM Cortex-M microcontrollers.
 
+## Install
+
+```sh
+cargo add flux-isa-mini
+```
+
+or in Cargo.toml:
+
+```toml
+[dependencies]
+flux-isa-mini = "0.2.0"
+```
+
+Latest release: **0.2.0** — [docs.rs](https://docs.rs/flux-isa-mini) · [source](https://github.com/SuperInstance/flux-isa-mini) · [CHANGELOG](CHANGELOG.md)
+
+## Version history
+
+| Version | Released | What changed |
+|---|---|---|
+| 0.2.0 | see crates.io | An envelope that says which FLUX version a program is for. |
+| 0.1.2 | 2026-12-25 | Released 2026-12-25. |
+| 0.1.1 | 2026-12-25 | The licence is MIT everywhere. `LICENSE` already said so; `Cargo.toml` and the README said Apache-2.0. **ASSERT and CHECK fail on "not a num |
+| 0.1.0 | 2026-05-03 | Released 2026-05-03. |
+
+
+
 Sensor nodes running sonar arrays validate constraint checks locally — on the metal — before forwarding data upstream. No OS. No allocator. No safety net.
 
 ## Why `no_std`?
