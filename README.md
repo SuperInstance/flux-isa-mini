@@ -9,7 +9,7 @@ Sensor nodes running sonar arrays validate constraint checks locally — on the 
 Because your sensor node has **8KB SRAM** and doesn't run Linux.
 
 - **Stack VM**: 32 × f64 = 256 bytes. Fits in a single Cortex-M stack frame.
-- **Fixed instruction buffer**: Max 64 instructions × 24 bytes = 1.5KB.
+- **Fixed-size instructions**: 24 bytes each. You own the program buffer: 64 instructions is 1.5KB.
 - **Zero heap allocation**: No `Vec`, no `String`, no `Box`. Everything is stack or static.
 - **Const-evaluated bounds**: Sonar constraints are checked against pre-computed Mackenzie limits, not computed at runtime.
 
@@ -22,7 +22,7 @@ Total memory footprint: **~2KB** for a typical constraint program.
 │  .bss / .data        │
 ├──────────────────────┤
 │  FluxVm stack [256B] │  32 × f64
-│  Instruction buf     │  up to 64 × 24B = 1536B
+│  Instruction buf     │  e.g. 64 × 24B = 1536B
 │  Output buffer [64B] │  8 × f64
 ├──────────────────────┤
 │  Stack (Cortex-M)    │  ~1KB remaining for call frames
@@ -76,7 +76,19 @@ assert!(result.constraints_satisfied);
    magic      2 bytes           24 bytes each
 ```
 
-Zero-copy decode — cast the buffer directly as `&[FluxInstruction]`.
+Zero-copy decode: `encode::decode` checks the buffer and returns it as `&[FluxInstruction]`. It rejects malformed programs.
+
+## Build and Test
+
+```sh
+cargo test                      # library, on your machine
+
+rustup target add thumbv7em-none-eabihf
+cargo build --release --target thumbv7em-none-eabihf
+cd firmware && cargo build --release --target thumbv7em-none-eabihf
+```
+
+`firmware/` is the STM32 sensor loop. It is a separate crate because it only builds for a bare target. Its sensor, UART and LED are stubs.
 
 ## Sonar Constraint Checks
 
