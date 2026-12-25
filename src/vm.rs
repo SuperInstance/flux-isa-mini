@@ -34,7 +34,7 @@ pub enum FluxError {
 /// The FLUX virtual machine.
 pub struct FluxVm {
     stack: [f64; STACK_SIZE],
-    sp: usize,  // stack pointer (next free slot)
+    sp: usize, // stack pointer (next free slot)
 }
 
 impl FluxVm {
@@ -107,13 +107,17 @@ impl FluxVm {
                 }
                 FluxOpcode::Div => {
                     let b = self.pop()?;
-                    if b == 0.0 { return Err(FluxError::DivisionByZero); }
+                    if b == 0.0 {
+                        return Err(FluxError::DivisionByZero);
+                    }
                     let a = self.pop()?;
                     self.push(a / b)?;
                 }
                 FluxOpcode::Mod => {
                     let b = self.pop()?;
-                    if b == 0.0 { return Err(FluxError::DivisionByZero); }
+                    if b == 0.0 {
+                        return Err(FluxError::DivisionByZero);
+                    }
                     let a = self.pop()?;
                     self.push(a % b)?;
                 }
@@ -155,7 +159,9 @@ impl FluxVm {
                 }
                 FluxOpcode::Check => {
                     let val = self.peek(0)?;
-                    if val == 0.0 { constraints_ok = false; }
+                    if val == 0.0 {
+                        constraints_ok = false;
+                    }
                     // Don't pop — CHECK is non-consuming
                 }
                 FluxOpcode::Validate => {
@@ -164,7 +170,9 @@ impl FluxVm {
                     let val = self.pop()?;
                     let ok = val >= lower && val <= upper;
                     self.push(if ok { 1.0 } else { 0.0 })?;
-                    if !ok { constraints_ok = false; }
+                    if !ok {
+                        constraints_ok = false;
+                    }
                 }
                 FluxOpcode::Reject => {
                     constraints_ok = false;
@@ -193,7 +201,9 @@ impl FluxVm {
                     // Quantize val to step size: round(val / step) * step
                     let step = self.pop()?;
                     let val = self.pop()?;
-                    if step == 0.0 { return Err(FluxError::DivisionByZero); }
+                    if step == 0.0 {
+                        return Err(FluxError::DivisionByZero);
+                    }
                     self.push(libm::round(val / step) * step)?;
                 }
 
@@ -204,7 +214,11 @@ impl FluxVm {
         }
 
         // Collect outputs
-        let count = if self.sp < MAX_OUTPUTS { self.sp } else { MAX_OUTPUTS };
+        let count = if self.sp < MAX_OUTPUTS {
+            self.sp
+        } else {
+            MAX_OUTPUTS
+        };
         let mut outputs = [0.0f64; MAX_OUTPUTS];
         let base = self.sp.saturating_sub(count);
         for i in 0..count {
