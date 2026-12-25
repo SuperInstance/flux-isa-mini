@@ -31,6 +31,12 @@ pub enum FluxError {
     InvalidInstruction(u8),
 }
 
+/// Whether a value counts as "yes" for a constraint. Not a number does not:
+/// NaN != 0 is true, and a broken sensor must not meet a constraint.
+fn holds(value: f64) -> bool {
+    value != 0.0 && !value.is_nan()
+}
+
 /// The FLUX virtual machine.
 pub struct FluxVm {
     stack: [f64; STACK_SIZE],
@@ -158,13 +164,13 @@ impl FluxVm {
                 // -- Constraints --
                 FluxOpcode::Assert => {
                     let val = self.pop()?;
-                    if val == 0.0 {
+                    if !holds(val) {
                         return Err(FluxError::ConstraintViolation);
                     }
                 }
                 FluxOpcode::Check => {
                     let val = self.peek(0)?;
-                    if val == 0.0 {
+                    if !holds(val) {
                         constraints_ok = false;
                     }
                     // Don't pop — CHECK is non-consuming
