@@ -4,8 +4,8 @@ version = "0.1.1"
 edition = "2021"
 authors = ["Casey Digennaro <casey@superinstance.com>"]
 description = "Minimal no_std FLUX ISA constraint VM for bare-metal microcontrollers — sensor gateway to intelligence"
-license = "Apache-2.0"
-repository = "https://github.com/SuperInstance/forgemaster"
+license = "MIT"
+repository = "https://github.com/SuperInstance/flux-isa-mini"
 keywords = ["flux", "constraint", "no-std", "embedded", "arm"]
 categories = ["embedded", "no-std", "algorithms"]
 
