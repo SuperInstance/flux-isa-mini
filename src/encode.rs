@@ -62,9 +62,9 @@ pub fn decode(buf: &[u8]) -> Result<&[FluxInstruction], FluxError> {
     // Every opcode byte must name an opcode before the bytes are treated as
     // instructions: any other value is not a valid `FluxOpcode`.
     let data = &buf[data_start..data_start + data_len];
-    for instruction in data.chunks_exact(FLUX_INSTRUCTION_SIZE) {
-        if FluxOpcode::from_u8(instruction[0]).is_none() {
-            return Err(FluxError::InvalidInstruction(instruction[0]));
+    for &opcode in data.iter().step_by(FLUX_INSTRUCTION_SIZE) {
+        if FluxOpcode::from_u8(opcode).is_none() {
+            return Err(FluxError::InvalidInstruction(opcode));
         }
     }
 
