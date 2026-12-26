@@ -12,15 +12,16 @@ or in Cargo.toml:
 
 ```toml
 [dependencies]
-flux-isa-mini = "0.1.2"
+flux-isa-mini = "0.2.0"
 ```
 
-Latest release: **0.1.2** — [docs.rs](https://docs.rs/flux-isa-mini) · [source](https://github.com/SuperInstance/flux-isa-mini) · [CHANGELOG](CHANGELOG.md)
+Latest release: **0.2.0** — [docs.rs](https://docs.rs/flux-isa-mini) · [source](https://github.com/SuperInstance/flux-isa-mini) · [CHANGELOG](CHANGELOG.md)
 
 ## Version history
 
 | Version | Released | What changed |
 |---|---|---|
+| 0.2.0 | see crates.io | An envelope that says which FLUX version a program is for. |
 | 0.1.2 | 2026-12-25 | Released 2026-12-25. |
 | 0.1.1 | 2026-12-25 | The licence is MIT everywhere. `LICENSE` already said so; `Cargo.toml` and the README said Apache-2.0. **ASSERT and CHECK fail on "not a num |
 | 0.1.0 | 2026-05-03 | Released 2026-05-03. |
@@ -102,6 +103,20 @@ assert!(result.constraints_satisfied);
 ```
 
 Zero-copy decode: `encode::decode` checks the buffer and returns it as `&[FluxInstruction]`. It rejects malformed programs.
+
+## Envelope
+
+Five FLUX versions use the same numbers for different things. An envelope says which version a program is for.
+
+```rust
+use flux_isa_mini::envelope::{open, seal, sealed_len};
+
+let mut buf = [0u8; sealed_len(6)];
+let n = seal(&program, &mut buf)?;
+let again = open(&buf[..n])?; // borrowed from buf, nothing copied
+```
+
+It adds 16 bytes. It refuses other versions, damage and bare programs. Its CRC finds accidents, not attackers. [The specification](https://github.com/SuperInstance/flux-isa/blob/main/docs/ENVELOPE.md).
 
 ## Build and Test
 

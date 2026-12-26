@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- New `envelope::seal` and `envelope::open`: an envelope that says which FLUX version a program is for. A sealed program for another version, or a damaged one, is refused. No allocation: you give the buffers.
+
 ## [0.1.2] - 2026-12-25
 
 ### Documentation
